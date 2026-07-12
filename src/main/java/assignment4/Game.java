@@ -5,6 +5,8 @@ import java.rmi.RemoteException;
 
 public interface Game extends Remote {
 
+    void start() throws RemoteException;
+
     boolean won(int playerId) throws RemoteException;
 
     boolean ended() throws RemoteException;
@@ -16,5 +18,8 @@ public interface Game extends Remote {
     String getBoard() throws RemoteException;
 
     void waitForMyTurn(int playerId) throws RemoteException;
+
+    void waitForStart() throws RemoteException;
+
 
 }

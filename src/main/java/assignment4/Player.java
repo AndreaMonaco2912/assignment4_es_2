@@ -20,21 +20,30 @@ public class Player {
             TicTacToeService ticTacToeService = (TicTacToeService) registry.lookup(OBJ_NAME);
 
             Game game;
-            if(createGame){
+            if (createGame) {
                 game = ticTacToeService.createGame(gameName);
+                if (game == null) {
+                    System.err.println("Game name already taken!");
+                    return;
+                }
                 System.out.println("Game created! Waiting for game to start...");
-                while(!ticTacToeService.hasGameStarted(gameName)){}
+                game.waitForStart();
             } else {
                 System.out.println("Joining game...");
                 game = ticTacToeService.joinGame(gameName);
+                if (game == null) {
+                    System.err.println("Game not existent or already started!");
+                    return;
+                }
+                ticTacToeService.startGame(gameName);
             }
 
             boolean isMyTurn = createGame;
             int playerId = createGame ? 0 : 1;
-            System.out.println("You have "+(createGame ? "X" : "O"));
+            System.out.println("You have " + (createGame ? "X" : "O"));
 
-            while(!game.ended()){
-                if(isMyTurn) {
+            while (!game.ended()) {
+                if (isMyTurn) {
                     String board = game.getBoard();
                     System.out.println("Board: ");
                     System.out.println(board);
@@ -42,9 +51,9 @@ public class Player {
                     int move;
                     do {
                         move = Integer.parseInt(reader.readLine());
-                        if(game.canPlay(move)) break;
-                        System.out.println("Nope!");
-                    } while(true);
+                        if (game.canPlay(move)) break;
+                        System.out.println("Illegal move!");
+                    } while (true);
                     game.play(move);
                     isMyTurn = false;
                 } else {
@@ -52,8 +61,9 @@ public class Player {
                     isMyTurn = true;
                 }
             }
-            if(game.won(playerId)){
+            if (game.won(playerId)) {
                 System.out.println("Congratulations!");
+                ticTacToeService.endGame(gameName);
             } else {
                 System.out.println("You lost!");
             }

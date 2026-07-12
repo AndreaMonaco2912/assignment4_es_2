@@ -8,11 +8,17 @@ public class GameImpl implements Game {
     private static final int EMPTY_CELL = -1;
 
     private final Semaphore turnSemaphore = new Semaphore(0);
+    private final Semaphore startSemaphore = new Semaphore(0);
     private final int[][] board = {{EMPTY_CELL, EMPTY_CELL, EMPTY_CELL}, {EMPTY_CELL, EMPTY_CELL, EMPTY_CELL}, {EMPTY_CELL, EMPTY_CELL, EMPTY_CELL}};
     private int playerId;
 
     public GameImpl() {
         this.playerId = 0;
+    }
+
+    @Override
+    public void start() throws RemoteException {
+        startSemaphore.release();
     }
 
     @Override
@@ -71,9 +77,18 @@ public class GameImpl implements Game {
     }
 
     @Override
-    public synchronized void waitForMyTurn(int playerId) throws RemoteException {
+    public void waitForMyTurn(int playerId) throws RemoteException {
         try {
             this.turnSemaphore.acquire();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void waitForStart() throws RemoteException {
+        try {
+            this.startSemaphore.acquire();
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
