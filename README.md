@@ -50,5 +50,3 @@ Board:
 - - - 
 - - -
 ```
-
-TODO: guardare il busy waiting per aspettare l'inizio della partita
