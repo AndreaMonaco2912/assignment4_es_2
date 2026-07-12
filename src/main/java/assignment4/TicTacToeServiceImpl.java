@@ -13,7 +13,7 @@ public class TicTacToeServiceImpl implements TicTacToeService {
     private final List<Game> startedGames = new ArrayList<>();
 
     @Override
-    public Game joinGame(String name) throws RemoteException {
+    public synchronized Game joinGame(String name) throws RemoteException {
         Game game = games.get(name);
         if (game == null || startedGames.contains(game)) {
             return null;
@@ -22,7 +22,7 @@ public class TicTacToeServiceImpl implements TicTacToeService {
     }
 
     @Override
-    public Game createGame(String name) throws RemoteException {
+    public synchronized Game createGame(String name) throws RemoteException {
         if (games.containsKey(name)) return null;
         Game game = new GameImpl();
         Game gameProxy = (Game) UnicastRemoteObject.exportObject(game, 0);
@@ -31,7 +31,7 @@ public class TicTacToeServiceImpl implements TicTacToeService {
     }
 
     @Override
-    public void startGame(String name) throws RemoteException {
+    public synchronized void startGame(String name) throws RemoteException {
         if(!games.containsKey(name)) return;
         Game game = games.get(name);
         game.start();
@@ -39,7 +39,7 @@ public class TicTacToeServiceImpl implements TicTacToeService {
     }
 
     @Override
-    public void endGame(String name) throws RemoteException {
+    public synchronized void endGame(String name) throws RemoteException {
         Game game = games.get(name);
         startedGames.remove(game);
         games.remove(name);
